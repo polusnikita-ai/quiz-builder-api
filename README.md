@@ -54,3 +54,4 @@ python scripts/export_openapi.py
 2. В разделе **Settings -> Pages** выберите **Source: GitHub Actions**.
 3. После первого выполнения workflow `CD — Публикация Docker-образа и Swagger UI` откройте опубликованный пакет в разделе **Packages** -> **Package settings** -> **Change visibility** -> **Public**, чтобы образ скачивался без авторизации.
 4. На главной странице репозитория нажмите на значок шестерёнки рядом с **About** и укажите ссылку на GitHub Pages в поле **Website**.
+
