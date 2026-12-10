@@ -1,0 +1,885 @@
+openapi: 3.1.0
+info:
+  title: Конструктор викторин API
+  description: REST API серверного приложения «Конструктор викторин» (курсовая работа).
+    Позволяет создавать и редактировать викторины с вопросами, проходить их с автоматическим
+    подсчётом баллов и просматривать статистику попыток.
+  version: 1.0.0
+paths:
+  /health:
+    get:
+      tags:
+      - Служебные
+      summary: Health Check
+      operationId: health_check_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /api/quizzes:
+    get:
+      tags:
+      - Викторины
+      summary: List Quizzes
+      operationId: list_quizzes_api_quizzes_get
+      parameters:
+      - name: category
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Фильтр по категории
+          title: Category
+        description: Фильтр по категории
+      - name: search
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Поиск по названию или описанию
+          title: Search
+        description: Поиск по названию или описанию
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuizSummary'
+                title: Response List Quizzes Api Quizzes Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Викторины
+      summary: Create Quiz
+      operationId: create_quiz_api_quizzes_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuizCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizDetail'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/quizzes/{quiz_id}:
+    get:
+      tags:
+      - Викторины
+      summary: Get Quiz
+      operationId: get_quiz_api_quizzes__quiz_id__get
+      parameters:
+      - name: quiz_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Quiz Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizDetail'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      tags:
+      - Викторины
+      summary: Update Quiz
+      operationId: update_quiz_api_quizzes__quiz_id__put
+      parameters:
+      - name: quiz_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Quiz Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuizUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizDetail'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - Викторины
+      summary: Delete Quiz
+      operationId: delete_quiz_api_quizzes__quiz_id__delete
+      parameters:
+      - name: quiz_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Quiz Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/quizzes/{quiz_id}/play:
+    get:
+      tags:
+      - Прохождение
+      summary: Get Quiz For Play
+      operationId: get_quiz_for_play_api_quizzes__quiz_id__play_get
+      parameters:
+      - name: quiz_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Quiz Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizPlayDetail'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/quizzes/{quiz_id}/questions:
+    post:
+      tags:
+      - Вопросы
+      summary: Add Question
+      operationId: add_question_api_quizzes__quiz_id__questions_post
+      parameters:
+      - name: quiz_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Quiz Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/quizzes/{quiz_id}/questions/{question_id}:
+    put:
+      tags:
+      - Вопросы
+      summary: Update Question
+      operationId: update_question_api_quizzes__quiz_id__questions__question_id__put
+      parameters:
+      - name: quiz_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Quiz Id
+      - name: question_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Question Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionCreate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - Вопросы
+      summary: Delete Question
+      operationId: delete_question_api_quizzes__quiz_id__questions__question_id__delete
+      parameters:
+      - name: quiz_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Quiz Id
+      - name: question_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Question Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/quizzes/{quiz_id}/submit:
+    post:
+      tags:
+      - Прохождение
+      summary: Submit Quiz
+      operationId: submit_quiz_api_quizzes__quiz_id__submit_post
+      parameters:
+      - name: quiz_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Quiz Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuizSubmitRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizAttemptResult'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/quizzes/{quiz_id}/stats:
+    get:
+      tags:
+      - Статистика
+      summary: Get Quiz Stats
+      operationId: get_quiz_stats_api_quizzes__quiz_id__stats_get
+      parameters:
+      - name: quiz_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Quiz Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizStats'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/attempts:
+    get:
+      tags:
+      - Статистика
+      summary: List Attempts
+      operationId: list_attempts_api_attempts_get
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          description: Максимальное число записей
+          default: 30
+          title: Limit
+        description: Максимальное число записей
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AttemptSummary'
+                title: Response List Attempts Api Attempts Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    AnswerSubmission:
+      properties:
+        question_id:
+          type: integer
+          title: Question Id
+        selected_option_ids:
+          items:
+            type: integer
+          type: array
+          title: Selected Option Ids
+      type: object
+      required:
+      - question_id
+      title: AnswerSubmission
+    AttemptSummary:
+      properties:
+        id:
+          type: integer
+          title: Id
+        quiz_id:
+          type: integer
+          title: Quiz Id
+        quiz_title:
+          type: string
+          title: Quiz Title
+        player_name:
+          type: string
+          title: Player Name
+        score:
+          type: integer
+          title: Score
+        max_score:
+          type: integer
+          title: Max Score
+        percentage:
+          type: number
+          title: Percentage
+        created_at:
+          type: string
+          title: Created At
+      type: object
+      required:
+      - id
+      - quiz_id
+      - quiz_title
+      - player_name
+      - score
+      - max_score
+      - percentage
+      - created_at
+      title: AttemptSummary
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    HealthResponse:
+      properties:
+        status:
+          type: string
+          title: Status
+        service:
+          type: string
+          title: Service
+        quizzes_count:
+          type: integer
+          title: Quizzes Count
+      type: object
+      required:
+      - status
+      - service
+      - quizzes_count
+      title: HealthResponse
+    OptionCreate:
+      properties:
+        text:
+          type: string
+          maxLength: 300
+          minLength: 1
+          title: Text
+          description: Текст варианта ответа
+        is_correct:
+          type: boolean
+          title: Is Correct
+          description: Является ли вариант правильным
+          default: false
+      type: object
+      required:
+      - text
+      title: OptionCreate
+    OptionOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        text:
+          type: string
+          title: Text
+        is_correct:
+          type: boolean
+          title: Is Correct
+      type: object
+      required:
+      - id
+      - text
+      - is_correct
+      title: OptionOut
+    OptionPublicOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        text:
+          type: string
+          title: Text
+      type: object
+      required:
+      - id
+      - text
+      title: OptionPublicOut
+    QuestionCreate:
+      properties:
+        text:
+          type: string
+          maxLength: 500
+          minLength: 1
+          title: Text
+          description: Текст вопроса
+        question_type:
+          type: string
+          enum:
+          - single
+          - multiple
+          title: Question Type
+          description: 'Тип вопроса: single (один ответ) или multiple (несколько ответов)'
+          default: single
+        options:
+          items:
+            $ref: '#/components/schemas/OptionCreate'
+          type: array
+          maxItems: 8
+          minItems: 2
+          title: Options
+      type: object
+      required:
+      - text
+      - options
+      title: QuestionCreate
+    QuestionOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        text:
+          type: string
+          title: Text
+        question_type:
+          type: string
+          enum:
+          - single
+          - multiple
+          title: Question Type
+        position:
+          type: integer
+          title: Position
+        options:
+          items:
+            $ref: '#/components/schemas/OptionOut'
+          type: array
+          title: Options
+      type: object
+      required:
+      - id
+      - text
+      - question_type
+      - position
+      - options
+      title: QuestionOut
+    QuestionPublicOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        text:
+          type: string
+          title: Text
+        question_type:
+          type: string
+          enum:
+          - single
+          - multiple
+          title: Question Type
+        position:
+          type: integer
+          title: Position
+        options:
+          items:
+            $ref: '#/components/schemas/OptionPublicOut'
+          type: array
+          title: Options
+      type: object
+      required:
+      - id
+      - text
+      - question_type
+      - position
+      - options
+      title: QuestionPublicOut
+    QuestionResult:
+      properties:
+        question_id:
+          type: integer
+          title: Question Id
+        question_text:
+          type: string
+          title: Question Text
+        is_correct:
+          type: boolean
+          title: Is Correct
+        selected_option_ids:
+          items:
+            type: integer
+          type: array
+          title: Selected Option Ids
+        correct_option_ids:
+          items:
+            type: integer
+          type: array
+          title: Correct Option Ids
+      type: object
+      required:
+      - question_id
+      - question_text
+      - is_correct
+      - selected_option_ids
+      - correct_option_ids
+      title: QuestionResult
+    QuizAttemptResult:
+      properties:
+        attempt_id:
+          type: integer
+          title: Attempt Id
+        quiz_id:
+          type: integer
+          title: Quiz Id
+        player_name:
+          type: string
+          title: Player Name
+        score:
+          type: integer
+          title: Score
+        max_score:
+          type: integer
+          title: Max Score
+        percentage:
+          type: number
+          title: Percentage
+        created_at:
+          type: string
+          title: Created At
+        details:
+          items:
+            $ref: '#/components/schemas/QuestionResult'
+          type: array
+          title: Details
+      type: object
+      required:
+      - attempt_id
+      - quiz_id
+      - player_name
+      - score
+      - max_score
+      - percentage
+      - created_at
+      - details
+      title: QuizAttemptResult
+    QuizCreate:
+      properties:
+        title:
+          type: string
+          maxLength: 200
+          minLength: 1
+          title: Title
+          description: Название викторины
+        description:
+          type: string
+          maxLength: 1000
+          title: Description
+          description: Описание викторины
+          default: ''
+        category:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Category
+          description: Категория
+          default: Общие
+        questions:
+          items:
+            $ref: '#/components/schemas/QuestionCreate'
+          type: array
+          title: Questions
+      type: object
+      required:
+      - title
+      title: QuizCreate
+    QuizDetail:
+      properties:
+        id:
+          type: integer
+          title: Id
+        title:
+          type: string
+          title: Title
+        description:
+          type: string
+          title: Description
+        category:
+          type: string
+          title: Category
+        created_at:
+          type: string
+          title: Created At
+        questions:
+          items:
+            $ref: '#/components/schemas/QuestionOut'
+          type: array
+          title: Questions
+      type: object
+      required:
+      - id
+      - title
+      - description
+      - category
+      - created_at
+      - questions
+      title: QuizDetail
+    QuizPlayDetail:
+      properties:
+        id:
+          type: integer
+          title: Id
+        title:
+          type: string
+          title: Title
+        description:
+          type: string
+          title: Description
+        category:
+          type: string
+          title: Category
+        questions:
+          items:
+            $ref: '#/components/schemas/QuestionPublicOut'
+          type: array
+          title: Questions
+      type: object
+      required:
+      - id
+      - title
+      - description
+      - category
+      - questions
+      title: QuizPlayDetail
+    QuizStats:
+      properties:
+        quiz_id:
+          type: integer
+          title: Quiz Id
+        quiz_title:
+          type: string
+          title: Quiz Title
+        attempt_count:
+          type: integer
+          title: Attempt Count
+        avg_percentage:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Avg Percentage
+        best_percentage:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Best Percentage
+        recent_attempts:
+          items:
+            $ref: '#/components/schemas/AttemptSummary'
+          type: array
+          title: Recent Attempts
+      type: object
+      required:
+      - quiz_id
+      - quiz_title
+      - attempt_count
+      - recent_attempts
+      title: QuizStats
+    QuizSubmitRequest:
+      properties:
+        player_name:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Player Name
+          default: Гость
+        answers:
+          items:
+            $ref: '#/components/schemas/AnswerSubmission'
+          type: array
+          title: Answers
+      type: object
+      title: QuizSubmitRequest
+    QuizSummary:
+      properties:
+        id:
+          type: integer
+          title: Id
+        title:
+          type: string
+          title: Title
+        description:
+          type: string
+          title: Description
+        category:
+          type: string
+          title: Category
+        created_at:
+          type: string
+          title: Created At
+        question_count:
+          type: integer
+          title: Question Count
+        attempt_count:
+          type: integer
+          title: Attempt Count
+        avg_percentage:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Avg Percentage
+      type: object
+      required:
+      - id
+      - title
+      - description
+      - category
+      - created_at
+      - question_count
+      - attempt_count
+      title: QuizSummary
+    QuizUpdate:
+      properties:
+        title:
+          type: string
+          maxLength: 200
+          minLength: 1
+          title: Title
+        description:
+          type: string
+          maxLength: 1000
+          title: Description
+          default: ''
+        category:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Category
+          default: Общие
+      type: object
+      required:
+      - title
+      title: QuizUpdate
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
